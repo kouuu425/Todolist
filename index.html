@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>🇸🇬 Singapore 持ち物チェックリスト</title>
+<title>Todo App</title>
 <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -19,101 +19,128 @@ body {
   padding: 16px;
   -webkit-font-smoothing: antialiased;
 }
-#root { width: 100%; max-width: 480px; }
+#root { width: 100%; max-width: 520px; }
 
 /* Header */
-.header { text-align: center; padding: 24px 0 20px; }
-.header .date { font-size: 13px; color: #a1a1aa; letter-spacing: 1px; margin-bottom: 4px; }
+.header { text-align: center; padding: 32px 0 24px; }
 .header .title {
-  font-size: 28px; font-weight: 800;
-  background: linear-gradient(135deg, #f472b6, #fb923c);
+  font-size: 32px; font-weight: 800;
+  background: linear-gradient(135deg, #818cf8, #c084fc);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-.header .sub { font-size: 13px; color: #71717a; margin-top: 4px; }
+.header .sub { font-size: 13px; color: #71717a; margin-top: 6px; }
+
+/* Input */
+.input-wrap {
+  display: flex; gap: 8px; margin-bottom: 20px;
+}
+.todo-input {
+  flex: 1; background: #1c1c24; border: 2px solid #27272a; border-radius: 10px;
+  padding: 12px 14px; color: #e4e4e7; font-size: 15px; outline: none;
+  font-family: inherit; transition: border-color .2s;
+}
+.todo-input::placeholder { color: #52525b; }
+.todo-input:focus { border-color: #818cf8; }
+.add-btn {
+  background: linear-gradient(135deg, #818cf8, #c084fc);
+  border: none; border-radius: 10px; color: #fff; font-weight: 700;
+  padding: 0 20px; cursor: pointer; font-size: 15px; white-space: nowrap;
+  transition: opacity .2s;
+}
+.add-btn:hover { opacity: .9; }
+.add-btn:active { opacity: .7; }
+
+/* Filters */
+.filters {
+  display: flex; gap: 4px; margin-bottom: 16px;
+  background: #1c1c24; border-radius: 10px; padding: 4px;
+}
+.filter-btn {
+  flex: 1; background: none; border: none; border-radius: 8px;
+  color: #71717a; padding: 8px 0; font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: inherit; transition: all .2s;
+}
+.filter-btn:hover { color: #a1a1aa; }
+.filter-btn.active {
+  background: #27272a; color: #e4e4e7;
+}
+
+/* Stats */
+.stats {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; color: #71717a; margin-bottom: 12px; padding: 0 4px;
+}
+.clear-btn {
+  background: none; border: none; color: #71717a; font-size: 13px;
+  cursor: pointer; font-family: inherit; transition: color .2s;
+}
+.clear-btn:hover { color: #ef4444; }
 
 /* Progress */
-.progress-wrap { margin: 0 0 20px; }
-.progress-label { display: flex; justify-content: space-between; font-size: 13px; color: #a1a1aa; margin-bottom: 6px; }
-.progress-bar { height: 8px; border-radius: 4px; background: #27272a; overflow: hidden; }
+.progress-bar { height: 6px; border-radius: 3px; background: #27272a; overflow: hidden; margin-bottom: 16px; }
 .progress-fill {
-  height: 100%; border-radius: 4px;
-  background: linear-gradient(90deg, #f472b6, #fb923c);
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, #818cf8, #c084fc);
   transition: width .3s ease;
 }
 .progress-fill.done { background: #4ade80; }
 
-/* Category */
-.category { background: #1c1c24; border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
-.cat-header {
-  display: flex; align-items: center; padding: 14px 16px;
-  font-weight: 700; font-size: 15px; cursor: pointer; user-select: none;
-  transition: background .2s;
-}
-.cat-header:hover { background: #252530; }
-.cat-header.done { color: #4ade80; }
-.cat-header .emoji { margin-right: 8px; font-size: 18px; }
-.cat-header .count { margin-left: auto; font-size: 13px; font-weight: 500; color: #71717a; }
-.cat-header.done .count { color: #4ade80; }
+/* Todo list */
+.todo-list { display: flex; flex-direction: column; gap: 6px; }
 
-/* Items */
-.item-list { padding: 0 8px 8px; }
-.item {
-  display: flex; align-items: center; padding: 10px 8px; border-radius: 8px;
-  cursor: pointer; transition: background .15s; gap: 10px;
+.todo-item {
+  display: flex; align-items: center; gap: 12px;
+  background: #1c1c24; border-radius: 10px; padding: 14px 12px;
+  transition: background .15s, opacity .3s, transform .3s;
+  animation: slideIn .25s ease;
 }
-.item:hover { background: #252530; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.todo-item:hover { background: #252530; }
+
 .checkbox {
   width: 22px; height: 22px; border-radius: 6px; border: 2px solid #3f3f46;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  transition: all .2s;
+  cursor: pointer; transition: all .2s;
 }
-.item.checked .checkbox {
+.todo-item.checked .checkbox {
   border-color: transparent;
-  background: linear-gradient(135deg, #f472b6, #fb923c);
+  background: linear-gradient(135deg, #818cf8, #c084fc);
 }
 .checkbox svg { opacity: 0; transition: opacity .15s; }
-.item.checked .checkbox svg { opacity: 1; }
-.item-label { font-size: 14px; transition: all .2s; }
-.item.checked .item-label { text-decoration: line-through; color: #52525b; }
+.todo-item.checked .checkbox svg { opacity: 1; }
 
-/* Shopping section */
-.shop-input-wrap {
-  display: flex; gap: 8px; padding: 12px 16px;
-  border-bottom: 1px solid #27272a;
+.todo-text {
+  flex: 1; font-size: 15px; transition: all .2s;
+  word-break: break-word;
 }
-.shop-input {
-  flex: 1; background: #27272a; border: none; border-radius: 8px;
-  padding: 10px 12px; color: #e4e4e7; font-size: 14px; outline: none;
-  font-family: inherit;
+.todo-item.checked .todo-text {
+  text-decoration: line-through; color: #52525b;
 }
-.shop-input::placeholder { color: #52525b; }
-.shop-input:focus { box-shadow: 0 0 0 2px #f472b6; }
-.add-btn {
-  background: linear-gradient(135deg, #f472b6, #fb923c);
-  border: none; border-radius: 8px; color: #fff; font-weight: 700;
-  padding: 0 16px; cursor: pointer; font-size: 14px; white-space: nowrap;
+
+.todo-date {
+  font-size: 11px; color: #52525b; white-space: nowrap;
 }
-.add-btn:active { opacity: .8; }
-.shop-item {
-  display: flex; align-items: center; padding: 10px 8px; border-radius: 8px;
-  cursor: pointer; transition: background .15s; gap: 10px;
-}
-.shop-item:hover { background: #252530; }
+
 .del-btn {
-  margin-left: auto; background: none; border: none; color: #52525b;
+  background: none; border: none; color: #3f3f46;
   font-size: 18px; cursor: pointer; padding: 0 4px; line-height: 1;
+  transition: color .2s; flex-shrink: 0;
 }
 .del-btn:hover { color: #ef4444; }
 
-/* Reset */
-.reset-wrap { text-align: center; padding: 24px 0 40px; }
-.reset-btn {
-  background: none; border: 1px solid #3f3f46; border-radius: 8px;
-  color: #71717a; padding: 10px 24px; font-size: 13px; cursor: pointer;
-  font-family: inherit; transition: all .2s;
+/* Empty state */
+.empty {
+  text-align: center; padding: 48px 0; color: #3f3f46;
 }
-.reset-btn:hover { border-color: #ef4444; color: #ef4444; }
+.empty .icon { font-size: 48px; margin-bottom: 12px; }
+.empty .msg { font-size: 14px; }
+
+/* Footer */
+.footer { text-align: center; padding: 32px 0; }
 </style>
 </head>
 <body>
@@ -121,167 +148,151 @@ body {
 <script type="text/babel">
 const { useState, useEffect, useCallback, useRef } = React;
 
-const STORAGE_KEY = 'sg-checklist-v1';
+const STORAGE_KEY = 'todo-app-v1';
 
-const initialCategories = [
-  { id: 'valuables', name: '貴重品', emoji: '🔑', items: [
-    'パスポート（有効期限6ヶ月以上）','財布（現金 SGD + JPY）','クレカ（保険兼用）','Wiseカード','スマホ（航空券入り）'
-  ]},
-  { id: 'clothes', name: '衣類', emoji: '👕', items: [
-    '下着（4〜5日分）','洋服（4〜5日分）','パジャマ','薄手の羽織り（冷房対策）','サンダル + スニーカー'
-  ]},
-  { id: 'daily', name: '日用品・身だしなみ', emoji: '🪥', items: [
-    '歯ブラシ','髭剃り','日焼け止め','タオルハンカチ','ティッシュ'
-  ]},
-  { id: 'carry', name: '持ち歩き小物', emoji: '🎒', items: [
-    'ポーチ','傘（折りたたみ）','小さめのカバン','ゴミ袋','エコバッグ','サングラス','帽子','マスク','のど飴'
-  ]},
-  { id: 'electronics', name: '電子機器', emoji: '🔋', items: [
-    'モバイルバッテリー','充電器（独立）','カメラ','SIM / eSIM（現地通信用）'
-  ]},
-  { id: 'medicine', name: '薬', emoji: '💊', items: [
-    '塗り薬','飲み薬'
-  ]},
-];
-
-function loadState() {
+function loadTodos() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return JSON.parse(raw);
   } catch {}
-  return null;
+  return [];
 }
 
-function buildInitialChecked() {
-  const m = {};
-  initialCategories.forEach(c => c.items.forEach(item => { m[c.id + ':' + item] = false; }));
-  return m;
+function formatDate(ts) {
+  const d = new Date(ts);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
 }
 
 function App() {
-  const saved = useRef(loadState());
-  const [checked, setChecked] = useState(() => saved.current?.checked ?? buildInitialChecked());
-  const [shopItems, setShopItems] = useState(() => saved.current?.shopItems ?? []);
-  const [shopInput, setShopInput] = useState('');
+  const [todos, setTodos] = useState(loadTodos);
+  const [input, setInput] = useState('');
+  const [filter, setFilter] = useState('all');
+  const inputRef = useRef(null);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ checked, shopItems }));
-  }, [checked, shopItems]);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+  }, [todos]);
 
-  const toggle = useCallback((key) => {
-    setChecked(prev => ({ ...prev, [key]: !prev[key] }));
+  const addTodo = useCallback(() => {
+    const text = input.trim();
+    if (!text) return;
+    setTodos(prev => [
+      { id: Date.now(), text, done: false, createdAt: Date.now() },
+      ...prev
+    ]);
+    setInput('');
+    inputRef.current?.focus();
+  }, [input]);
+
+  const toggleTodo = useCallback((id) => {
+    setTodos(prev => prev.map(t => t.id === id ? { ...t, done: !t.done } : t));
   }, []);
 
-  const totalItems = Object.keys(checked).length;
-  const checkedCount = Object.values(checked).filter(Boolean).length;
-  const pct = totalItems ? Math.round((checkedCount / totalItems) * 100) : 0;
+  const deleteTodo = useCallback((id) => {
+    setTodos(prev => prev.filter(t => t.id !== id));
+  }, []);
 
-  const addShopItem = () => {
-    const text = shopInput.trim();
-    if (!text) return;
-    setShopItems(prev => [...prev, { id: Date.now(), text, done: false }]);
-    setShopInput('');
-  };
+  const clearCompleted = useCallback(() => {
+    setTodos(prev => prev.filter(t => !t.done));
+  }, []);
 
-  const toggleShop = (id) => {
-    setShopItems(prev => prev.map(i => i.id === id ? { ...i, done: !i.done } : i));
-  };
+  const filtered = todos.filter(t => {
+    if (filter === 'active') return !t.done;
+    if (filter === 'completed') return t.done;
+    return true;
+  });
 
-  const deleteShop = (id) => {
-    setShopItems(prev => prev.filter(i => i.id !== id));
-  };
-
-  const handleReset = () => {
-    if (confirm('すべてのチェックと購入リストをリセットしますか？')) {
-      setChecked(buildInitialChecked());
-      setShopItems([]);
-      localStorage.removeItem(STORAGE_KEY);
-    }
-  };
+  const total = todos.length;
+  const doneCount = todos.filter(t => t.done).length;
+  const activeCount = total - doneCount;
+  const pct = total ? Math.round((doneCount / total) * 100) : 0;
 
   return (
     <>
       <div className="header">
-        <div className="date">4/3 FRI → 4/7 TUE</div>
-        <div className="title">🇸🇬 Singapore 持ち物</div>
-        <div className="sub">父親宅泊・4泊</div>
+        <div className="title">Todo</div>
+        <div className="sub">タスクを管理しよう</div>
       </div>
 
-      <div className="progress-wrap">
-        <div className="progress-label">
-          <span>準備の進捗</span>
-          <span>{checkedCount}/{totalItems}（{pct}%）</span>
-        </div>
-        <div className="progress-bar">
-          <div className={`progress-fill${pct === 100 ? ' done' : ''}`} style={{ width: pct + '%' }} />
-        </div>
+      <div className="input-wrap">
+        <input
+          ref={inputRef}
+          className="todo-input"
+          placeholder="新しいタスクを入力..."
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && addTodo()}
+        />
+        <button className="add-btn" onClick={addTodo}>追加</button>
       </div>
 
-      {initialCategories.map(cat => {
-        const keys = cat.items.map(i => cat.id + ':' + i);
-        const done = keys.filter(k => checked[k]).length;
-        const allDone = done === cat.items.length;
-        return (
-          <div className="category" key={cat.id}>
-            <div className={`cat-header${allDone ? ' done' : ''}`}>
-              <span className="emoji">{cat.emoji}</span>
-              {cat.name}
-              <span className="count">{done}/{cat.items.length}</span>
-            </div>
-            <div className="item-list">
-              {cat.items.map(item => {
-                const key = cat.id + ':' + item;
-                const isChecked = !!checked[key];
-                return (
-                  <div key={key} className={`item${isChecked ? ' checked' : ''}`} onClick={() => toggle(key)}>
-                    <div className="checkbox">
-                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                        <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                      </svg>
-                    </div>
-                    <span className="item-label">{item}</span>
-                  </div>
-                );
-              })}
-            </div>
+      {total > 0 && (
+        <>
+          <div className="progress-bar">
+            <div
+              className={`progress-fill${pct === 100 ? ' done' : ''}`}
+              style={{ width: pct + '%' }}
+            />
           </div>
-        );
-      })}
 
-      <div className="category">
-        <div className="cat-header">
-          <span className="emoji">🛒</span>
-          購入するもの
-          <span className="count">{shopItems.filter(i=>i.done).length}/{shopItems.length}</span>
-        </div>
-        <div className="shop-input-wrap">
-          <input
-            className="shop-input"
-            placeholder="アイテムを追加..."
-            value={shopInput}
-            onChange={e => setShopInput(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && addShopItem()}
-          />
-          <button className="add-btn" onClick={addShopItem}>追加</button>
-        </div>
-        <div className="item-list">
-          {shopItems.map(item => (
-            <div key={item.id} className={`shop-item${item.done ? ' checked item' : ''}`}>
-              <div className="checkbox" onClick={() => toggleShop(item.id)}>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </div>
-              <span className="item-label" onClick={() => toggleShop(item.id)}>{item.text}</span>
-              <button className="del-btn" onClick={() => deleteShop(item.id)}>×</button>
+          <div className="filters">
+            {[
+              ['all', `すべて (${total})`],
+              ['active', `未完了 (${activeCount})`],
+              ['completed', `完了 (${doneCount})`],
+            ].map(([key, label]) => (
+              <button
+                key={key}
+                className={`filter-btn${filter === key ? ' active' : ''}`}
+                onClick={() => setFilter(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="stats">
+            <span>{activeCount} 件の未完了タスク</span>
+            {doneCount > 0 && (
+              <button className="clear-btn" onClick={clearCompleted}>
+                完了済みを削除
+              </button>
+            )}
+          </div>
+        </>
+      )}
+
+      <div className="todo-list">
+        {filtered.map(todo => (
+          <div key={todo.id} className={`todo-item${todo.done ? ' checked' : ''}`}>
+            <div className="checkbox" onClick={() => toggleTodo(todo.id)}>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M2.5 7.5L5.5 10.5L11.5 3.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
             </div>
-          ))}
-        </div>
+            <span className="todo-text" onClick={() => toggleTodo(todo.id)}>
+              {todo.text}
+            </span>
+            <span className="todo-date">{formatDate(todo.createdAt)}</span>
+            <button className="del-btn" onClick={() => deleteTodo(todo.id)}>×</button>
+          </div>
+        ))}
       </div>
 
-      <div className="reset-wrap">
-        <button className="reset-btn" onClick={handleReset}>すべてリセット</button>
-      </div>
+      {filtered.length === 0 && (
+        <div className="empty">
+          <div className="icon">
+            {filter === 'completed' ? '🎉' : '📝'}
+          </div>
+          <div className="msg">
+            {total === 0
+              ? 'タスクを追加してみましょう'
+              : filter === 'active'
+              ? 'すべてのタスクが完了しています！'
+              : '完了したタスクはありません'}
+          </div>
+        </div>
+      )}
     </>
   );
 }
